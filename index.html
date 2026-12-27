@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Daily Planner</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-d.jpg" />
+  <meta name="theme-color" content="#f7b7cd" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --ink: #463740;
+      --muted: #8b7481;
+      --pink: #f8dce6;
+      --pink-b: #e69db8;
+      --lavender: #ebe4f9;
+      --lavender-b: #b8a3e6;
+      --cream: #fdf2dc;
+      --cream-b: #e3c485;
+      --mint: #e4f3e5;
+      --mint-b: #9ac99e;
+      --accent: #d95d8e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px 14px 42px;
+      background:
+        linear-gradient(90deg, rgba(248,220,230,0.45) 50%, transparent 50%) 0 100% / 28px 28px repeat-x,
+        var(--bg);
+      color: var(--ink);
+      font-family: "Nunito", "Comic Sans MS", system-ui, sans-serif;
+    }
+    .sheet {
+      max-width: 920px;
+      margin: 0 auto;
+      background: #fffdfb;
+      border: 3px solid #f2bfd2;
+      border-radius: 28px;
+      padding: 20px 18px 26px;
+      box-shadow: 0 12px 30px rgba(180, 110, 140, 0.14);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2.5px dashed #f2bfd2;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .monogram-badge {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid var(--pink-b);
+      box-shadow: 0 4px 10px rgba(217, 93, 142, 0.2);
+      flex: none;
+    }
+    h1 {
+      margin: 0;
+      font-family: "Pacifico", "Brush Script MT", cursive;
+      font-weight: 400;
+      font-size: clamp(2rem, 5vw, 2.85rem);
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+    .date-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--cream);
+      border: 2px dashed var(--cream-b);
+      border-radius: 18px;
+      padding: 8px 12px;
+    }
+    .date-box label { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--muted); }
+    .date-box input[type="date"] {
+      border: 1.5px solid var(--cream-b);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-weight: 700;
+      padding: 4px 8px;
+    }
+    .days {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .day-pill {
+      border: 1.5px solid var(--pink-b);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .day-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badge {
+      background: #fff;
+      border: 1.5px solid #ecc6d5;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .col { display: flex; flex-direction: column; gap: 14px; }
+    .box {
+      border-radius: 22px;
+      padding: 14px 15px;
+      border: 2px dashed var(--pink-b);
+      background: var(--pink);
+    }
+    .box.lavender { background: var(--lavender); border-color: var(--lavender-b); }
+    .box.cream { background: var(--cream); border-color: var(--cream-b); }
+    .box.mint { background: var(--mint); border-color: var(--mint-b); }
+    .box h2 {
+      margin: 0 0 8px;
+      font-family: "Pacifico", cursive;
+      font-weight: 400;
+      font-size: 1.35rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .line-input, textarea.ruled {
+      width: 100%;
+      border: none;
+      border-bottom: 2px dashed rgba(70, 55, 64, 0.35);
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 10px 10px 0 0;
+      padding: 7px 10px;
+      font: inherit;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    textarea.ruled {
+      border: 1.5px dashed rgba(70, 55, 64, 0.3);
+      border-radius: 14px;
+      min-height: 92px;
+      resize: vertical;
+    }
+    .prio-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .prio-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .todo-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex: none;
+    }
+    .todo-item input[type="text"] {
+      flex: 1;
+      border: none;
+      border-bottom: 1.5px dashed rgba(70,55,64,0.35);
+      background: rgba(255,255,255,0.72);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font: inherit;
+      color: var(--ink);
+    }
+    .todo-item.done input[type="text"] {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .sched-row {
+      display: grid;
+      grid-template-columns: 66px 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .sched-hr {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: right;
+    }
+    .sched-row input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px dashed rgba(70,55,64,0.28);
+      background: rgba(255,255,255,0.68);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+    }
+    .meal-row {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .meal-row span { font-size: 13px; font-weight: 800; color: var(--muted); }
+    .meal-row input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px dashed rgba(70,55,64,0.32);
+      background: rgba(255,255,255,0.72);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font: inherit;
+      color: var(--ink);
+    }
+    .cups {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .cup {
+      border: 2px solid var(--accent);
+      background: #fff;
+      color: var(--accent);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cup.filled {
+      background: var(--accent);
+      color: #fff;
+    }
+    .selfcare-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    @media (max-width: 520px) {
+      .selfcare-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .sc-btn {
+      border: 2px solid var(--pink-b);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 8px 4px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .sc-btn.on {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .motto {
+      text-align: center;
+      font-family: "Pacifico", cursive;
+      color: var(--accent);
+      font-size: 1.15rem;
+      padding: 6px 8px;
+    }
+    .btn-mini {
+      border: 1.5px solid var(--pink-b);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <div class="brand">
+        <img class="monogram-badge" src="./icon-d.jpg" alt="Floral D monogram" />
+        <h1>Daily Planner</h1>
+      </div>
+      <div class="date-box">
+        <label for="dateInput">DATE</label>
+        <input type="date" id="dateInput" />
+        <div class="days" id="dayPills"></div>
+      </div>
+    </header>
+
+    <div class="status-row">
+      <span class="badge" id="netStatus">Checking…</span>
+      <span class="badge" id="swStatus">Offline cache: checking…</span>
+      <button class="btn-mini" type="button" id="clearDayBtn">Clear day</button>
+    </div>
+
+    <div class="grid">
+      <div class="col">
+        <section class="box">
+          <h2>Today's Goal ♡</h2>
+          <input class="line-input" id="goalInput" type="text" placeholder="One main win for today..." />
+        </section>
+
+        <section class="box cream">
+          <h2>To Do List ♡</h2>
+          <div id="todoList"></div>
+        </section>
+
+        <section class="box lavender">
+          <h2>Appointments ♡</h2>
+          <div id="apptList"></div>
+        </section>
+
+        <section class="box mint">
+          <h2>Meals ♡</h2>
+          <div class="meal-row"><span>Breakfast</span><input id="mealBreakfast" type="text" placeholder="What's for breakfast?" /></div>
+          <div class="meal-row"><span>Lunch</span><input id="mealLunch" type="text" placeholder="What's for lunch?" /></div>
+          <div class="meal-row"><span>Dinner</span><input id="mealDinner" type="text" placeholder="What's for dinner?" /></div>
+          <div class="meal-row"><span>Snacks</span><input id="mealSnacks" type="text" placeholder="Snacks or treats..." /></div>
+        </section>
+
+        <section class="box lavender">
+          <h2>Notes ♡</h2>
+          <textarea class="ruled" id="notesInput" placeholder="Thoughts, gratitude, reminders..."></textarea>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="box">
+          <h2>Top Priorities ★</h2>
+          <div id="prioList"></div>
+        </section>
+
+        <div class="motto">small steps, big results ♡</div>
+
+        <section class="box lavender">
+          <h2>Schedule ♡</h2>
+          <div id="scheduleList"></div>
+        </section>
+
+        <div style="display:grid;grid-template-columns:1fr 1.35fr;gap:12px;">
+          <section class="box mint">
+            <h2>Water ♡</h2>
+            <div class="cups" id="waterCups"></div>
+          </section>
+          <section class="box">
+            <h2>Self Care ♡</h2>
+            <div class="selfcare-grid" id="selfCareGrid"></div>
+          </section>
+        </div>
+
+        <section class="box cream">
+          <h2>Tomorrow ★</h2>
+          <div id="tomorrowList"></div>
+        </section>
+
+        <div class="motto">you can this ♡</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const STORAGE_KEY = "pastel_daily_planner_v1";
+    const HOURS = ["6 AM","7 AM","8 AM","9 AM","10 AM","11 AM","12 PM","1 PM","2 PM","3 PM","4 PM","5 PM","6 PM","7 PM","8 PM","9 PM"];
+    const SELF_CARE = [
+      ["👟", "Move body"],
+      ["☕", "Take a break"],
+      ["🌷", "Spend time outside"],
+      ["📖", "Read"],
+      ["🌙", "Good sleep"]
+    ];
+    const DAY_NAMES = ["SUN","MON","TUE","WED","THU","FRI","SAT"];
+
+    const todayISO = () => new Date().toLocaleDateString("en-CA");
+    let store = { days: {} };
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (parsed && parsed.days) store = parsed;
+    } catch {}
+
+    const save = () => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
+      catch { alert("Storage full — changes could not be saved."); }
+    };
+
+    const getDay = (iso) => (store.days[iso] ||= {
+      goal: "",
+      priorities: ["", "", ""],
+      todos: Array.from({ length: 10 }, () => ({ text: "", done: false })),
+      appointments: ["", "", ""],
+      schedule: {},
+      meals: { breakfast: "", lunch: "", dinner: "", snacks: "" },
+      water: Array(9).fill(false),
+      selfCare: Array(5).fill(false),
+      notes: "",
+      tomorrow: ["", "", "", ""]
+    });
+
+    const dateInput = $("dateInput");
+    dateInput.value = todayISO();
+
+    function renderDayPills() {
+      const wrap = $("dayPills");
+      wrap.innerHTML = "";
+      const current = new Date((dateInput.value || todayISO()) + "T00:00:00");
+      const activeDow = current.getDay();
+      DAY_NAMES.forEach((name, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-pill" + (idx === activeDow ? " active" : "");
+        btn.textContent = name;
+        btn.onclick = () => {
+          const diff = idx - activeDow;
+          const next = new Date(current);
+          next.setDate(current.getDate() + diff);
+          dateInput.value = next.toLocaleDateString("en-CA");
+          renderAll();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderAll() {
+      const iso = dateInput.value || todayISO();
+      const d = getDay(iso);
+      renderDayPills();
+
+      $("goalInput").value = d.goal || "";
+      $("goalInput").oninput = (e) => { d.goal = e.target.value; save(); };
+
+      const prioList = $("prioList");
+      prioList.innerHTML = "";
+      for (let i = 0; i < 3; i++) {
+        const row = document.createElement("div");
+        row.className = "prio-row";
+        const badge = document.createElement("span");
+        badge.className = "prio-num";
+        badge.textContent = String(i + 1);
+        const inp = document.createElement("input");
+        inp.className = "line-input";
+        inp.type = "text";
+        inp.value = d.priorities[i] || "";
+        inp.placeholder = `Priority #${i + 1}`;
+        inp.oninput = (e) => { d.priorities[i] = e.target.value; save(); };
+        row.append(badge, inp);
+        prioList.appendChild(row);
+      }
+
+      const todoList = $("todoList");
+      todoList.innerHTML = "";
+      d.todos.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "todo-item" + (item.done ? " done" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!item.done;
+        cb.onchange = () => { item.done = cb.checked; save(); renderAll(); };
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = item.text || "";
+        inp.placeholder = `Task ${idx + 1}`;
+        inp.oninput = (e) => { item.text = e.target.value; save(); };
+        row.append(cb, inp);
+        todoList.appendChild(row);
+      });
+
+      const apptList = $("apptList");
+      apptList.innerHTML = "";
+      for (let i = 0; i < 3; i++) {
+        const row = document.createElement("div");
+        row.className = "todo-item";
+        const dot = document.createElement("span");
+        dot.textContent = "♡";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = d.appointments[i] || "";
+        inp.placeholder = `Appointment ${i + 1}`;
+        inp.oninput = (e) => { d.appointments[i] = e.target.value; save(); };
+        row.append(dot, inp);
+        apptList.appendChild(row);
+      }
+
+      const schedList = $("scheduleList");
+      schedList.innerHTML = "";
+      HOURS.forEach((hr) => {
+        const row = document.createElement("div");
+        row.className = "sched-row";
+        const lbl = document.createElement("span");
+        lbl.className = "sched-hr";
+        lbl.textContent = hr;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = d.schedule[hr] || "";
+        inp.oninput = (e) => { d.schedule[hr] = e.target.value; save(); };
+        row.append(lbl, inp);
+        schedList.appendChild(row);
+      });
+
+      $("mealBreakfast").value = d.meals.breakfast || "";
+      $("mealLunch").value = d.meals.lunch || "";
+      $("mealDinner").value = d.meals.dinner || "";
+      $("mealSnacks").value = d.meals.snacks || "";
+      $("mealBreakfast").oninput = (e) => { d.meals.breakfast = e.target.value; save(); };
+      $("mealLunch").oninput = (e) => { d.meals.lunch = e.target.value; save(); };
+      $("mealDinner").oninput = (e) => { d.meals.dinner = e.target.value; save(); };
+      $("mealSnacks").oninput = (e) => { d.meals.snacks = e.target.value; save(); };
+
+      const cups = $("waterCups");
+      cups.innerHTML = "";
+      d.water.forEach((filled, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cup" + (filled ? " filled" : "");
+        btn.textContent = filled ? "💧" : `${idx + 1}`;
+        btn.onclick = () => { d.water[idx] = !d.water[idx]; save(); renderAll(); };
+        cups.appendChild(btn);
+      });
+
+      const scGrid = $("selfCareGrid");
+      scGrid.innerHTML = "";
+      SELF_CARE.forEach(([icon, label], idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sc-btn" + (d.selfCare[idx] ? " on" : "");
+        btn.innerHTML = `<span style="font-size:18px;">${icon}</span><span>${label}</span>`;
+        btn.onclick = () => { d.selfCare[idx] = !d.selfCare[idx]; save(); renderAll(); };
+        scGrid.appendChild(btn);
+      });
+
+      $("notesInput").value = d.notes || "";
+      $("notesInput").oninput = (e) => { d.notes = e.target.value; save(); };
+
+      const tomList = $("tomorrowList");
+      tomList.innerHTML = "";
+      for (let i = 0; i < 4; i++) {
+        const row = document.createElement("div");
+        row.className = "todo-item";
+        const star = document.createElement("span");
+        star.textContent = "☆";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.value = d.tomorrow[i] || "";
+        inp.placeholder = `Tomorrow item ${i + 1}`;
+        inp.oninput = (e) => { d.tomorrow[i] = e.target.value; save(); };
+        row.append(star, inp);
+        tomList.appendChild(row);
+      }
+    }
+
+    $("clearDayBtn").onclick = () => {
+      if (!confirm("Clear all entries for this date?")) return;
+      delete store.days[dateInput.value || todayISO()];
+      save();
+      renderAll();
+    };
+
+    dateInput.onchange = renderAll;
+
+    const setNet = () => { $("netStatus").textContent = navigator.onLine ? "Online" : "Offline mode"; };
+    window.addEventListener("online", setNet);
+    window.addEventListener("offline", setNet);
+    setNet();
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js")
+        .then(() => { $("swStatus").textContent = "Offline cache: ready"; })
+        .catch(() => { $("swStatus").textContent = "Offline cache: needs HTTPS"; });
+    } else {
+      $("swStatus").textContent = "Service worker: unsupported";
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
