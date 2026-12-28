@@ -8,9 +8,10 @@ input,textarea{font:inherit;color:inherit;background:transparent;border:0;border
 .r{display:flex;gap:8px;align-items:center;margin:3px 0}.r b{flex:none;min-width:58px;font-weight:400}input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#e8578f}
 .icons{display:flex;justify-content:space-between;text-align:center;font-size:14px}.icons label{flex:1}.icons span{display:block;font-size:28px}
 #water{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#water button{font-size:26px;border:0;background:none;opacity:.3;padding:0}#water button.on{opacity:1}
-.quote{text-align:center;transform:rotate(-2deg);font-size:22px}</style></head><body>
+.quote{text-align:center;transform:rotate(-2deg);font-size:22px}input[type=checkbox]:checked+input{text-decoration:line-through;opacity:.55}button,input[type=checkbox]{cursor:pointer}</style></head><body>
 <h1>🎀 Daily Planner ♡</h1><section class="y" style="margin-bottom:12px"><div class="r"><b>DATE:</b><input type="date" id="date" aria-label="Date"><b id="dow"></b></div></section>
 <div class="grid"><div class="col" id="c1"></div><div class="col" id="c2"></div></div>
+<section style="text-align:center;margin-top:16px"><h2>Backup</h2><button type="button" id="bk" style="font:inherit;padding:10px 16px;border-radius:99px;margin:4px">Save backup</button><label style="display:block">Restore backup: <input type="file" id="rs" accept=".json"></label></section>
 <script>const $=i=>document.getElementById(i);let all={};try{all=JSON.parse(localStorage.getItem('daily'))||{}}catch{}
 let f;const keep=()=>{try{localStorage.setItem('daily',JSON.stringify(all))}catch{alert('Could not save.')}};
 const inp=(k,label)=>`<input data-k="${k}" aria-label="${label}">`,box=(k,label)=>`<input type="checkbox" data-k="${k}" aria-label="${label}">`;
@@ -28,10 +29,18 @@ $('c2').innerHTML=sec('g','⭐ Top Priorities',rows(3,i=>`<b>♡ ${i+1}</b>`+inp
 +sec('p','♡ Self Care ♡','<div class="icons">'+[['👟','Move body'],['☕','Take a break'],['🌸','Time outside'],['📖','Read'],['🌙','Good sleep']].map(([e,n])=>`<label><span>${e}</span>${n}<br>${box(n,n)}</label>`).join('')+'</div>')
 +sec('y','Tomorrow ⭐',rows(4,i=>'○'+inp('tom'+i,'Tomorrow')))
 +'<section class="p quote">🌷 You can<br>do this ♡</section>';
+document.querySelectorAll('input[data-k]').forEach(t=>{const k=t.dataset.k;if(t.type==='checkbox'||/^(todo|note)/.test(k)&&k.startsWith('todo'))return;if(k.startsWith('note'))return;
+const c=document.createElement('input');c.type='checkbox';c.dataset.k='done_'+k;c.setAttribute('aria-label','Done');t.before(c);
+if(/^h\d/.test(k)){const b=document.createElement('button');b.type='button';b.textContent='🔔';b.setAttribute('aria-label','Set reminder');b.style.cssText='border:0;background:none;font-size:20px;cursor:pointer;flex:none';
+b.onclick=()=>{if(!t.value.trim()){alert('Type the task first.');return}const h=+k.slice(1),day=$('date').value.replaceAll('-',''),p=n=>String(n).padStart(2,'0');
+window.open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t.value.trim())+'&dates='+day+'T'+p(h)+'0000/'+day+'T'+p(h)+'3000&ctz=Africa/Nairobi','_blank')};t.after(b)}});
 const fields=document.querySelectorAll('[data-k]');
 fields.forEach(e=>e.oninput=()=>{f[e.dataset.k]=e.type==='checkbox'?e.checked:e.value;keep()});
 function water(){$('water').replaceChildren(...Array.from({length:9},(_,i)=>{const b=document.createElement('button'),n=i+1;b.textContent='🥛';b.setAttribute('aria-label',n+' glasses');if(n<=(f.water||0))b.className='on';b.onclick=()=>{f.water=f.water===n?n-1:n;keep();water()};return b}))}
 const today=()=>new Date().toLocaleDateString('en-CA');
 function draw(){const k=$('date').value,d=all[k]||(all[k]={});f=d.f||(d.f={});fields.forEach(e=>{if(e.type==='checkbox')e.checked=!!f[e.dataset.k];else e.value=f[e.dataset.k]||''});$('dow').textContent=new Date(k+'T12:00').toLocaleDateString('en-KE',{weekday:'short'});water()}
 $('date').value=today();$('date').onchange=()=>{if(!$('date').value)$('date').value=today();draw()};draw();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');</script></body></html>
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));a.download='daily-backup.json';a.click()};
+$('rs').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!x||Array.isArray(x)||!(Object.values(x).every(v=>v&&typeof v==='object')))throw 0;if(confirm('Replace what is saved with this backup?')){localStorage.setItem('daily',JSON.stringify(x));location.reload()}}catch{alert('Could not restore. Choose your daily backup file.')}e.target.value=''};
+</script></body></html>
