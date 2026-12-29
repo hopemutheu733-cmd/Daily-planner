@@ -1,12 +1,12 @@
 {
   "id": "./daily.html",
   "name": "Daily Planner",
-  "short_name": "Daily Planner",
-  "start_url": "./daily.html",
-  "scope": "./daily.html",
+  "short_name": "Planner",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#ffe3f0",
-  "theme_color": "#ffe3f0",
+  "theme_color": "#cfa8d8",
   "icons": [
     {
       "src": "daily-192.png",

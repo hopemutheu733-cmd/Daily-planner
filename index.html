@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Planner</title>
+<link rel="manifest" href="daily.json"><link rel="icon" href="daily-192.png"><link rel="apple-touch-icon" href="daily-192.png"><meta name="theme-color" content="#cfa8d8">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:12px 10px 100px;min-height:100vh;background:linear-gradient(#8d74b8,#e7a9c9 35%,#f8d5cc) fixed;color:#2d1b3d;font:15px/1.4 Nunito,system-ui,sans-serif;color-scheme:light}
+header{display:flex;gap:10px;align-items:center;color:#fff;margin-bottom:10px}header img{width:54px;height:54px;border-radius:18px}header h1{font-size:23px;margin:0;flex:1}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:#fff9;border-radius:99px;padding:8px 14px}
+.date{display:flex;gap:6px;background:#fff6;border-radius:99px;padding:5px;margin-bottom:10px}.date input{flex:1;min-width:0;border:0;background:none;text-align:center}
+.grid{columns:2 300px;column-gap:10px}section{break-inside:avoid;border:2px solid #fff;border-radius:24px;padding:12px;margin-bottom:10px;box-shadow:0 6px 16px #5b2a6b33}
+h2{font-size:18px;margin:0 0 6px}.p{background:#ffdcec}.l{background:#e9defb}.g{background:#e4f3dc}.y{background:#fff0d8}.b{background:#dbeefc}
+.r{display:flex;align-items:center;gap:8px;background:#fff8;border-radius:14px;padding:5px 8px;margin:4px 0}.r input:not([type=checkbox]),textarea{flex:1;min-width:0;width:100%;border:0;background:transparent}
+.r b{min-width:58px;font-size:12px}input[type=checkbox]{width:21px;height:21px;flex:none;accent-color:#e0498a}input:checked+input,input:checked+b+input{text-decoration:line-through;opacity:.55}
+.row{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}.row button{font-size:24px;padding:5px 9px;border:2px solid transparent}.row button.on{border-color:#e0498a;background:#fff}
+#water button{opacity:.35}#water button.on{opacity:1}textarea{background:#fff8;border-radius:14px;padding:10px;min-height:80px}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:700px;margin:auto;display:flex;gap:6px;background:#8d5f9fee;border-radius:99px;padding:7px}nav button{flex:1;background:none;color:#fff;font-weight:800}nav button.on{background:#ffd3ea;color:#2d1b3d}
+[hidden]{display:none!important}
+</style></head><body>
+<header><img src="daily-192.png" alt=""><h1>Daily Planner ♡</h1><button id="ib">📲 Install</button></header>
+<div class="date"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Date"><button id="next" aria-label="Next day">›</button></div>
+<main id="today" class="grid"></main><main id="plan" class="grid" hidden></main><main id="more" class="grid" hidden></main>
+<nav><button data-v="today" class="on">🌸 Today</button><button data-v="plan">🕒 Schedule</button><button data-v="more">📝 More</button></nav>
+<script>
+const $=i=>document.getElementById(i);let all={},f;try{all=JSON.parse(localStorage.getItem('daily'))||{}}catch{}
+const keep=()=>{try{localStorage.setItem('daily',JSON.stringify(all))}catch{alert('Could not save.')}};
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const inp=(k,l)=>`<input data-k="${k}" aria-label="${l}" placeholder="${l}…">`,box=k=>`<input type="checkbox" data-k="${k}" aria-label="Done">`;
+const task=(k,l,d='done_'+k)=>`<div class="r">${box(d)}${inp(k,l)}</div>`,sec=(c,t,h)=>`<section class="${c}"><h2>${t}</h2>${h}</section>`;
+$('today').innerHTML=sec('p','🎯 Today’s goals',many(3,i=>task('goal'+i,'Goal')))
++sec('l','😊 Mood','<div class="row" id="mood"></div>')
++sec('g','⭐ Priority',many(3,i=>task('top'+i,'Priority')))
++sec('l','✅ To do list',many(8,i=>task('todo'+i,'Task','tc'+i)))
++sec('y','📅 Appointments',many(3,i=>task('app'+i,'Appointment')))
++sec('p','💗 Habits',['Move body','Take a break','Time outside','Read','Good sleep'].map(n=>`<label class="r">${box(n)} ${n}</label>`).join(''))
++sec('b','💧 Water','<div class="row" id="water"></div>');
+$('plan').innerHTML=sec('l','🕒 My day',many(16,i=>{const h=i+6,t=(h%12||12)+(h<12?' AM':' PM');return `<div class="r">${box('done_h'+h)}<b>${t}</b>${inp('h'+h,'Plan')}<button data-h="${h}" aria-label="Reminder ${t}">🔔</button></div>`}));
+$('more').innerHTML=sec('b','📝 Notes',many(4,i=>`<div class="r">${inp('note'+i,'Note')}</div>`))
++sec('g','🍴 Meals',['Breakfast','Lunch','Dinner','Snacks'].map(m=>`<div class="r"><b>${m}</b>${inp(m,m)}</div>`).join(''))
++sec('y','⭐ Tomorrow',many(4,i=>`<div class="r">${inp('tom'+i,'Tomorrow')}</div>`))
++sec('p','💾 Backup','<button id="bk">Save backup</button><p>Restore: <input type="file" id="rs" accept=".json"></p>');
+const fields=document.querySelectorAll('[data-k]');
+fields.forEach(e=>e.oninput=()=>{f[e.dataset.k]=e.type==='checkbox'?e.checked:e.value;keep()});
+function picks(id,list,on,set){$(id).replaceChildren(...list.map((t,i)=>{const b=document.createElement('button');b.textContent=t;b.className=on(i)?'on':'';b.setAttribute('aria-label',id+' '+(i+1));b.onclick=()=>{set(i);keep();draw()};return b}))}
+function draw(){const k=$('date').value,d=all[k]||(all[k]={});f=d.f||(d.f={});fields.forEach(e=>{if(e.type==='checkbox')e.checked=!!f[e.dataset.k];else e.value=f[e.dataset.k]||''});
+picks('mood',['😊','😐','😌','😎','🥺'],i=>f.mood===i,i=>f.mood=i);picks('water',Array(8).fill('🥛'),i=>i<(f.water||0),i=>f.water=f.water===i+1?i:i+1)}
+const iso=d=>d.toLocaleDateString('en-CA');$('date').value=iso(new Date());$('date').onchange=()=>{if(!$('date').value)$('date').value=iso(new Date());draw()};
+const step=n=>{const d=new Date($('date').value+'T12:00');d.setDate(d.getDate()+n);$('date').value=iso(d);draw()};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x===b);$(x.dataset.v).hidden=x!==b});scrollTo(0,0)});
+document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const h=b.dataset.h,t=(f['h'+h]||'').trim();if(!t)return alert('Type the task first.');const s=$('date').value.replaceAll('-','')+'T'+h.padStart(2,'0');open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(t)+'&dates='+s+'0000/'+s+'3000&ctz=Africa/Nairobi','_blank')});
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:'application/json'}));a.download='daily-backup.json';a.click()};
+$('rs').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());if(!x||Array.isArray(x)||!Object.values(x).every(v=>v&&typeof v==='object'))throw 0;if(confirm('Replace what is saved with this backup?')){localStorage.setItem('daily',JSON.stringify(x));location.reload()}}catch{alert('Choose your daily backup file.')}e.target.value=''};
+let p;if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('ib').hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e});addEventListener('appinstalled',()=>$('ib').hidden=true);
+$('ib').onclick=async()=>{if(p){p.prompt();await p.userChoice;p=null}else alert('Open your browser menu (or Share on iPhone) and choose Add to Home screen.')};
+draw();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
